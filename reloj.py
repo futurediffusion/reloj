@@ -1,6 +1,7 @@
 import sys
-from PyQt6.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout, 
-                             QHBoxLayout, QLabel, QSpinBox, QDialog, QFrame, QGraphicsDropShadowEffect)
+from PyQt6.QtWidgets import (QApplication, QWidget, QPushButton, QVBoxLayout,
+                             QHBoxLayout, QLabel, QSpinBox, QDialog, QFrame, QGraphicsDropShadowEffect,
+                             QCheckBox)
 from PyQt6.QtCore import QTimer, Qt, QRectF, QPropertyAnimation, QEasingCurve, pyqtProperty
 from PyQt6.QtGui import QPainter, QPen, QColor, QFont, QLinearGradient
 
@@ -223,14 +224,14 @@ class CompletionOverlay(QWidget):
         container_layout.setSpacing(20)
         
         # Emoji grande
-        emoji_label = QLabel("⏰")
-        emoji_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        emoji_label.setStyleSheet("font-size: 90px; background: transparent;")
+        self.emoji_label = QLabel("⏰")
+        self.emoji_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.emoji_label.setStyleSheet("font-size: 90px; background: transparent;")
         
         # Texto con gradiente
-        text_label = QLabel("¡Tiempo Completado!")
-        text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        text_label.setStyleSheet("""
+        self.text_label = QLabel("¡Tiempo Completado!")
+        self.text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.text_label.setStyleSheet("""
             color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
                 stop:0 #FFD700, stop:0.5 #FFA500, stop:1 #FF6B6B);
             font-size: 34px;
@@ -239,23 +240,228 @@ class CompletionOverlay(QWidget):
         """)
         
         # Instrucción
-        instruction_label = QLabel("Presiona ENTER para reiniciar")
-        instruction_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        instruction_label.setStyleSheet("""
+        self.instruction_label = QLabel("Presiona ENTER para reiniciar")
+        self.instruction_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.instruction_label.setStyleSheet("""
             color: rgba(255, 255, 255, 0.9);
             font-size: 17px;
             background: transparent;
             margin-top: 15px;
         """)
         
-        container_layout.addWidget(emoji_label)
-        container_layout.addWidget(text_label)
-        container_layout.addWidget(instruction_label)
+        container_layout.addWidget(self.emoji_label)
+        container_layout.addWidget(self.text_label)
+        container_layout.addWidget(self.instruction_label)
         container.setLayout(container_layout)
         
         layout.addWidget(container)
         self.setLayout(layout)
         self.hide()
+
+    def set_message(self, emoji, text, instruction):
+        self.emoji_label.setText(emoji)
+        self.text_label.setText(text)
+        self.instruction_label.setText(instruction)
+
+class ExerciseConfigDialog(QDialog):
+    def __init__(self, enabled, exercise_seconds, rest_seconds, total_sets, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Modo Ejercicio")
+        self.setModal(True)
+        self.setFixedSize(420, 340)
+        self.setStyleSheet("""
+            QDialog {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(30, 30, 40, 240),
+                    stop:1 rgba(50, 30, 60, 240));
+                border: 2px solid rgba(255, 215, 0, 0.3);
+                border-radius: 20px;
+            }
+        """)
+        shadow = QGraphicsDropShadowEffect()
+        shadow.setBlurRadius(30)
+        shadow.setColor(QColor(0, 0, 0, 180))
+        shadow.setOffset(0, 5)
+        self.setGraphicsEffect(shadow)
+
+        layout = QVBoxLayout()
+        layout.setSpacing(20)
+        layout.setContentsMargins(35, 30, 35, 30)
+
+        title = QLabel("🏋️ Modo Ejercicio")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("""
+            color: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+                stop:0 #FFD700, stop:0.5 #FFA500, stop:1 #FF6B6B);
+            font-size: 22px;
+            font-weight: bold;
+            background: transparent;
+        """)
+        layout.addWidget(title)
+
+        self.enable_checkbox = QCheckBox("Activar modo ejercicio")
+        self.enable_checkbox.setChecked(enabled)
+        self.enable_checkbox.setStyleSheet("""
+            QCheckBox {
+                color: white;
+                font-size: 15px;
+                spacing: 10px;
+            }
+            QCheckBox::indicator {
+                width: 20px;
+                height: 20px;
+                border-radius: 6px;
+                background: rgba(255, 255, 255, 0.1);
+                border: 2px solid rgba(255, 215, 0, 0.4);
+            }
+            QCheckBox::indicator:checked {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 215, 0, 0.9),
+                    stop:1 rgba(255, 165, 0, 0.9));
+                border: 2px solid rgba(255, 255, 255, 0.5);
+            }
+        """)
+        layout.addWidget(self.enable_checkbox)
+
+        spinbox_style = """
+            QSpinBox {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255, 255, 255, 0.1),
+                    stop:1 rgba(255, 255, 255, 0.05));
+                color: white;
+                border: 2px solid rgba(255, 215, 0, 0.3);
+                border-radius: 12px;
+                padding: 10px;
+                font-size: 22px;
+                font-weight: bold;
+            }
+            QSpinBox:focus {
+                border: 2px solid rgba(255, 215, 0, 0.6);
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(255, 215, 0, 0.15),
+                    stop:1 rgba(255, 215, 0, 0.08));
+            }
+            QSpinBox::up-button, QSpinBox::down-button {
+                width: 26px;
+                background: rgba(255, 215, 0, 0.2);
+                border-radius: 6px;
+                margin: 2px;
+            }
+            QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+                background: rgba(255, 215, 0, 0.4);
+            }
+            QSpinBox::up-arrow {
+                image: none;
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-bottom: 9px solid #FFD700;
+                width: 0px;
+                height: 0px;
+            }
+            QSpinBox::down-arrow {
+                image: none;
+                border-left: 6px solid transparent;
+                border-right: 6px solid transparent;
+                border-top: 9px solid #FFD700;
+                width: 0px;
+                height: 0px;
+            }
+        """
+
+        settings_layout = QVBoxLayout()
+        settings_layout.setSpacing(14)
+
+        self.exercise_spin = QSpinBox()
+        self.exercise_spin.setRange(1, 3600)
+        self.exercise_spin.setValue(exercise_seconds)
+        self.exercise_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.exercise_spin.setStyleSheet(spinbox_style)
+        exercise_label = QLabel("Ejercicio (segundos)")
+        exercise_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
+        settings_layout.addWidget(exercise_label)
+        settings_layout.addWidget(self.exercise_spin)
+
+        self.rest_spin = QSpinBox()
+        self.rest_spin.setRange(0, 3600)
+        self.rest_spin.setValue(rest_seconds)
+        self.rest_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.rest_spin.setStyleSheet(spinbox_style)
+        rest_label = QLabel("Descanso (segundos)")
+        rest_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
+        settings_layout.addWidget(rest_label)
+        settings_layout.addWidget(self.rest_spin)
+
+        self.sets_spin = QSpinBox()
+        self.sets_spin.setRange(1, 50)
+        self.sets_spin.setValue(total_sets)
+        self.sets_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.sets_spin.setStyleSheet(spinbox_style)
+        sets_label = QLabel("Series")
+        sets_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
+        settings_layout.addWidget(sets_label)
+        settings_layout.addWidget(self.sets_spin)
+
+        layout.addLayout(settings_layout)
+
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(15)
+
+        cancel_btn = QPushButton("Cancelar")
+        cancel_btn.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(100, 100, 100, 0.3),
+                    stop:1 rgba(70, 70, 70, 0.3));
+                color: white;
+                border: 2px solid rgba(255, 255, 255, 0.1);
+                border-radius: 10px;
+                padding: 12px 24px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 rgba(120, 120, 120, 0.4),
+                    stop:1 rgba(90, 90, 90, 0.4));
+                border: 2px solid rgba(255, 255, 255, 0.2);
+            }
+        """)
+        cancel_btn.clicked.connect(self.reject)
+
+        ok_btn = QPushButton("Guardar")
+        ok_btn.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 215, 0, 0.8),
+                    stop:1 rgba(255, 165, 0, 0.8));
+                color: #1a1a1a;
+                border: 2px solid rgba(255, 255, 255, 0.3);
+                border-radius: 10px;
+                padding: 12px 24px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 rgba(255, 215, 0, 1),
+                    stop:1 rgba(255, 165, 0, 1));
+                border: 2px solid rgba(255, 255, 255, 0.5);
+            }
+        """)
+        ok_btn.clicked.connect(self.accept)
+
+        button_layout.addWidget(cancel_btn)
+        button_layout.addWidget(ok_btn)
+        layout.addLayout(button_layout)
+        self.setLayout(layout)
+
+    def get_settings(self):
+        return {
+            "enabled": self.enable_checkbox.isChecked(),
+            "exercise_seconds": self.exercise_spin.value(),
+            "rest_seconds": self.rest_spin.value(),
+            "total_sets": self.sets_spin.value()
+        }
 
 class CircularTimer(QWidget):
     def __init__(self):
@@ -274,6 +480,13 @@ class CircularTimer(QWidget):
         self.remaining_time = self.total_time
         self.is_running = False
         self.completed = False
+        self.exercise_mode_enabled = False
+        self.exercise_duration = 30
+        self.rest_duration = 15
+        self.total_sets = 4
+        self.current_set = 1
+        self.is_rest_phase = False
+        self.phase_started = False
         
         # Timer
         self.timer = QTimer()
@@ -287,6 +500,27 @@ class CircularTimer(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(25, 25, 25, 25)
         main_layout.setSpacing(25)
+
+        # Barra superior con ajustes
+        top_layout = QHBoxLayout()
+        top_layout.addStretch()
+        self.settings_button = QPushButton("⚙️")
+        self.settings_button.setFixedSize(40, 40)
+        self.settings_button.setStyleSheet("""
+            QPushButton {
+                background: rgba(255, 255, 255, 0.08);
+                color: white;
+                border: 2px solid rgba(255, 255, 255, 0.15);
+                border-radius: 20px;
+                font-size: 18px;
+            }
+            QPushButton:hover {
+                background: rgba(255, 255, 255, 0.15);
+                border: 2px solid rgba(255, 215, 0, 0.4);
+            }
+        """)
+        self.settings_button.clicked.connect(self.open_settings)
+        top_layout.addWidget(self.settings_button)
         
         # Label para el tiempo (clickable)
         self.time_label = QLabel(self.format_time(self.remaining_time))
@@ -300,6 +534,14 @@ class CircularTimer(QWidget):
         self.time_label.mousePressEvent = self.open_time_picker
         font = QFont("Arial", 42, QFont.Weight.Bold)
         self.time_label.setFont(font)
+
+        self.phase_label = QLabel("Temporizador")
+        self.phase_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.phase_label.setStyleSheet("""
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            background: transparent;
+        """)
         
         # Botones
         button_layout = QHBoxLayout()
@@ -359,8 +601,10 @@ class CircularTimer(QWidget):
         button_layout.addWidget(self.reset_button)
         button_layout.addStretch()
         
+        main_layout.addLayout(top_layout)
         main_layout.addStretch()
         main_layout.addWidget(self.time_label)
+        main_layout.addWidget(self.phase_label)
         main_layout.addSpacing(15)
         main_layout.addLayout(button_layout)
         main_layout.addStretch()
@@ -371,11 +615,21 @@ class CircularTimer(QWidget):
     def setup_audio(self):
         pass
     
-    def play_completion_sound(self):
+    def play_beep_pattern(self, count, interval_ms=140):
         try:
-            QApplication.beep()
+            for index in range(count):
+                QTimer.singleShot(index * interval_ms, QApplication.beep)
         except:
             pass
+
+    def play_start_sound(self):
+        self.play_beep_pattern(1)
+
+    def play_phase_end_sound(self):
+        self.play_beep_pattern(2)
+
+    def play_session_complete_sound(self):
+        self.play_beep_pattern(3)
     
     def format_time(self, total_seconds):
         hours = total_seconds // 3600
@@ -389,6 +643,8 @@ class CircularTimer(QWidget):
     
     def open_time_picker(self, event):
         if self.is_running:
+            return
+        if self.exercise_mode_enabled:
             return
         
         hours = self.total_time // 3600
@@ -431,6 +687,9 @@ class CircularTimer(QWidget):
             """)
         else:
             if self.remaining_time > 0:
+                if self.exercise_mode_enabled and not self.phase_started:
+                    self.play_start_sound()
+                    self.phase_started = True
                 self.timer.start(1000)
                 self.is_running = True
                 self.play_button.setText("⏸")
@@ -453,26 +712,38 @@ class CircularTimer(QWidget):
                 """)
     
     def update_timer(self):
-        self.remaining_time -= 1
+        self.remaining_time = max(0, self.remaining_time - 1)
         self.time_label.setText(self.format_time(self.remaining_time))
         self.update()
         
         if self.remaining_time <= 0:
-            self.timer.stop()
-            self.is_running = False
-            self.completed = True
-            self.show_completion()
+            if self.exercise_mode_enabled:
+                self.handle_exercise_phase_completion()
+            else:
+                self.timer.stop()
+                self.is_running = False
+                self.completed = True
+                self.show_completion()
     
-    def show_completion(self):
-        self.play_completion_sound()
+    def show_completion(self, session_complete=False):
+        if not session_complete:
+            self.overlay.set_message("⏰", "¡Tiempo Completado!", "Presiona ENTER para reiniciar")
+        self.play_session_complete_sound()
         self.overlay.show()
         self.overlay.raise_()
+
+    def show_session_completion(self):
+        self.overlay.set_message("💪", "¡Sesión Completada!", "Presiona ENTER para reiniciar sesión")
+        self.show_completion(session_complete=True)
     
     def reset_timer(self):
         self.timer.stop()
         self.is_running = False
         self.completed = False
-        self.remaining_time = self.total_time
+        if self.exercise_mode_enabled:
+            self.reset_exercise_state()
+        else:
+            self.remaining_time = self.total_time
         self.time_label.setText(self.format_time(self.remaining_time))
         self.play_button.setText("▶")
         self.play_button.setStyleSheet("""
@@ -494,18 +765,24 @@ class CircularTimer(QWidget):
         """)
         self.overlay.hide()
         self.update()
-    
+
     def start_new_countdown(self):
         """Inicia una nueva cuenta regresiva automáticamente"""
         self.timer.stop()
         self.is_running = False
         self.completed = False
-        self.remaining_time = self.total_time
+        if self.exercise_mode_enabled:
+            self.reset_exercise_state()
+        else:
+            self.remaining_time = self.total_time
         self.time_label.setText(self.format_time(self.remaining_time))
         self.overlay.hide()
         self.update()
         
         # Iniciar automáticamente
+        if self.exercise_mode_enabled:
+            self.phase_started = True
+            self.play_start_sound()
         self.timer.start(1000)
         self.is_running = True
         self.play_button.setText("⏸")
@@ -533,6 +810,113 @@ class CircularTimer(QWidget):
                 self.start_new_countdown()
         elif event.key() == Qt.Key.Key_Space:
             self.toggle_timer()
+
+    def open_settings(self):
+        if self.is_running:
+            return
+        dialog = ExerciseConfigDialog(
+            self.exercise_mode_enabled,
+            self.exercise_duration,
+            self.rest_duration,
+            self.total_sets,
+            self
+        )
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            settings = dialog.get_settings()
+            self.exercise_mode_enabled = settings["enabled"]
+            self.exercise_duration = settings["exercise_seconds"]
+            self.rest_duration = settings["rest_seconds"]
+            self.total_sets = settings["total_sets"]
+            self.apply_mode_settings()
+
+    def apply_mode_settings(self):
+        self.completed = False
+        self.overlay.hide()
+        self.timer.stop()
+        self.is_running = False
+        if self.exercise_mode_enabled:
+            self.reset_exercise_state()
+            self.phase_label.setText(self.get_phase_label())
+        else:
+            self.phase_label.setText("Temporizador")
+            self.total_time = max(self.total_time, 1)
+            self.remaining_time = min(self.remaining_time, self.total_time)
+        self.time_label.setText(self.format_time(self.remaining_time))
+        self.update()
+
+    def reset_exercise_state(self):
+        self.current_set = 1
+        self.is_rest_phase = False
+        self.phase_started = False
+        self.total_time = self.exercise_duration
+        self.remaining_time = self.total_time
+        self.phase_label.setText(self.get_phase_label())
+
+    def get_phase_label(self):
+        if self.is_rest_phase:
+            phase = "Descanso"
+        else:
+            phase = "Ejercicio"
+        return f"Modo ejercicio · Serie {self.current_set}/{self.total_sets} · {phase}"
+
+    def start_exercise_phase(self):
+        self.timer.stop()
+        self.is_running = False
+        self.is_rest_phase = False
+        self.phase_started = True
+        self.total_time = self.exercise_duration
+        self.remaining_time = self.total_time
+        self.time_label.setText(self.format_time(self.remaining_time))
+        self.phase_label.setText(self.get_phase_label())
+        self.overlay.hide()
+        self.update()
+        self.play_start_sound()
+        self.timer.start(1000)
+        self.is_running = True
+        self.play_button.setText("⏸")
+
+    def start_rest_phase(self):
+        self.timer.stop()
+        self.is_running = False
+        self.is_rest_phase = True
+        self.phase_started = True
+        self.total_time = self.rest_duration
+        self.remaining_time = self.total_time
+        self.time_label.setText(self.format_time(self.remaining_time))
+        self.phase_label.setText(self.get_phase_label())
+        self.overlay.hide()
+        self.update()
+        self.play_start_sound()
+        self.timer.start(1000)
+        self.is_running = True
+        self.play_button.setText("⏸")
+
+    def handle_exercise_phase_completion(self):
+        self.timer.stop()
+        self.is_running = False
+        self.phase_started = False
+        self.play_phase_end_sound()
+
+        if self.is_rest_phase:
+            self.current_set += 1
+            self.is_rest_phase = False
+            if self.current_set > self.total_sets:
+                self.completed = True
+                self.show_session_completion()
+                return
+            self.start_exercise_phase()
+            return
+
+        if self.current_set >= self.total_sets:
+            self.completed = True
+            self.show_session_completion()
+            return
+
+        if self.rest_duration > 0:
+            self.start_rest_phase()
+        else:
+            self.current_set += 1
+            self.start_exercise_phase()
     
     def paintEvent(self, event):
         painter = QPainter(self)
