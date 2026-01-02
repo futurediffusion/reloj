@@ -76,20 +76,10 @@ class TimePickerDialog(QDialog):
                 background: rgba(255, 215, 0, 0.4);
             }
             QSpinBox::up-arrow {
-                image: none;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-bottom: 9px solid #FFD700;
-                width: 0px;
-                height: 0px;
+                image: url(data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%20viewBox='0%200%2012%2012'%3E%3Cpath%20fill='%23FFD700'%20d='M11%205H7V1H5v4H1v2h4v4h2V7h4z'/%3E%3C/svg%3E);
             }
             QSpinBox::down-arrow {
-                image: none;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 9px solid #FFD700;
-                width: 0px;
-                height: 0px;
+                image: url(data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%20viewBox='0%200%2012%2012'%3E%3Cpath%20fill='%23FFD700'%20d='M11%205H1v2h10z'/%3E%3C/svg%3E);
             }
         """
         
@@ -268,7 +258,7 @@ class ExerciseConfigDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Modo Ejercicio")
         self.setModal(True)
-        self.setFixedSize(420, 340)
+        self.setFixedSize(480, 320)
         self.setStyleSheet("""
             QDialog {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
@@ -351,55 +341,58 @@ class ExerciseConfigDialog(QDialog):
                 background: rgba(255, 215, 0, 0.4);
             }
             QSpinBox::up-arrow {
-                image: none;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-bottom: 9px solid #FFD700;
-                width: 0px;
-                height: 0px;
+                image: url(data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%20viewBox='0%200%2012%2012'%3E%3Cpath%20fill='%23FFD700'%20d='M11%205H7V1H5v4H1v2h4v4h2V7h4z'/%3E%3C/svg%3E);
             }
             QSpinBox::down-arrow {
-                image: none;
-                border-left: 6px solid transparent;
-                border-right: 6px solid transparent;
-                border-top: 9px solid #FFD700;
-                width: 0px;
-                height: 0px;
+                image: url(data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='12'%20height='12'%20viewBox='0%200%2012%2012'%3E%3Cpath%20fill='%23FFD700'%20d='M11%205H1v2h10z'/%3E%3C/svg%3E);
             }
         """
 
-        settings_layout = QVBoxLayout()
-        settings_layout.setSpacing(14)
+        settings_layout = QHBoxLayout()
+        settings_layout.setSpacing(15)
 
+        # Ejercicio
+        exercise_container = QVBoxLayout()
+        exercise_label = QLabel("Ejercicio (segundos)")
+        exercise_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        exercise_label.setStyleSheet("color: rgba(255, 255, 255, 0.6); font-size: 13px; background: transparent;")
         self.exercise_spin = QSpinBox()
         self.exercise_spin.setRange(1, 3600)
         self.exercise_spin.setValue(exercise_seconds)
         self.exercise_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.exercise_spin.setStyleSheet(spinbox_style)
-        exercise_label = QLabel("Ejercicio (segundos)")
-        exercise_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
-        settings_layout.addWidget(exercise_label)
-        settings_layout.addWidget(self.exercise_spin)
+        exercise_container.addWidget(exercise_label)
+        exercise_container.addWidget(self.exercise_spin)
 
+        # Descanso
+        rest_container = QVBoxLayout()
+        rest_label = QLabel("Descanso (segundos)")
+        rest_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        rest_label.setStyleSheet("color: rgba(255, 255, 255, 0.6); font-size: 13px; background: transparent;")
         self.rest_spin = QSpinBox()
         self.rest_spin.setRange(0, 3600)
         self.rest_spin.setValue(rest_seconds)
         self.rest_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.rest_spin.setStyleSheet(spinbox_style)
-        rest_label = QLabel("Descanso (segundos)")
-        rest_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
-        settings_layout.addWidget(rest_label)
-        settings_layout.addWidget(self.rest_spin)
+        rest_container.addWidget(rest_label)
+        rest_container.addWidget(self.rest_spin)
 
+        # Series
+        sets_container = QVBoxLayout()
+        sets_label = QLabel("Series")
+        sets_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        sets_label.setStyleSheet("color: rgba(255, 255, 255, 0.6); font-size: 13px; background: transparent;")
         self.sets_spin = QSpinBox()
         self.sets_spin.setRange(1, 50)
         self.sets_spin.setValue(total_sets)
         self.sets_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.sets_spin.setStyleSheet(spinbox_style)
-        sets_label = QLabel("Series")
-        sets_label.setStyleSheet("color: rgba(255, 255, 255, 0.7); font-size: 13px;")
-        settings_layout.addWidget(sets_label)
-        settings_layout.addWidget(self.sets_spin)
+        sets_container.addWidget(sets_label)
+        sets_container.addWidget(self.sets_spin)
+
+        settings_layout.addLayout(exercise_container)
+        settings_layout.addLayout(rest_container)
+        settings_layout.addLayout(sets_container)
 
         layout.addLayout(settings_layout)
 
